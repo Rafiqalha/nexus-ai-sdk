@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import CopyButton from "@/components/CopyButton";
 import InlineSnippet from "@/components/InlineSnippet";
 import ArchitectureDiagram from "@/components/ArchitectureDiagram";
@@ -36,6 +37,20 @@ export default function Home() {
           
           {/* Layer 3: Headline & CTA */}
           <div className="flex-1 space-y-12 z-20">
+            {/* Backed By Badge */}
+            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-md -mb-6">
+              <span className="text-[11px] font-mono text-white/50 uppercase tracking-widest">Backed By</span>
+              <div className="relative w-8 h-8 flex items-center justify-center bg-white/10 rounded-full p-1 border border-white/10">
+                <Image 
+                  src="/assets/Logo-UIN-Maulana-Malik-Ibrahim-Malang-removebg-preview.png" 
+                  alt="UIN Malang Logo" 
+                  width={24} 
+                  height={24} 
+                  className="object-contain"
+                />
+              </div>
+            </div>
+
             <h1 className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.1] relative">
               <span className="text-white drop-shadow-lg">On-device biometric verification</span>
               <br />
