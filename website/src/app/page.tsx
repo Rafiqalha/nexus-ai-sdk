@@ -33,25 +33,25 @@ export default function Home() {
         {/* Layer 2: Spotlight (Top Left, Soft) */}
         <Spotlight className="z-10" />
 
-        <div className="w-full max-w-[1400px] mx-auto px-6 py-32 md:py-48 flex flex-col lg:flex-row gap-16 items-center relative z-20">
+        {/* Backed By Badge - Top Center */}
+        <div className="absolute top-28 left-1/2 -translate-x-1/2 flex items-center gap-4 z-30 w-full justify-center pointer-events-none">
+          <span className="text-[13px] font-bold text-white/40 uppercase tracking-[0.3em] mt-1">Backed By</span>
+          <div className="flex items-center gap-3">
+            <Image 
+              src="/assets/Logo-UIN-Maulana-Malik-Ibrahim-Malang-removebg-preview.png" 
+              alt="UIN Malang Logo" 
+              width={80} 
+              height={80} 
+              className="object-contain opacity-90"
+            />
+            <span className="text-[13px] font-bold text-white/70 uppercase tracking-[0.3em] mt-1">UIN Malang</span>
+          </div>
+        </div>
+
+        <div className="w-full max-w-[1400px] mx-auto px-6 py-32 md:py-48 flex flex-col lg:flex-row gap-16 items-center relative z-20 mt-10">
           
           {/* Layer 3: Headline & CTA */}
           <div className="flex-1 space-y-12 z-20">
-            {/* Backed By Badge (Y Combinator Style) */}
-            <div className="flex items-center gap-3 -mb-4 h-10">
-              <span className="text-[11px] font-bold text-white/40 uppercase tracking-[0.2em] leading-none pt-1">Backed By</span>
-              <div className="flex items-center gap-2 h-full">
-                <Image 
-                  src="/assets/Logo-UIN-Maulana-Malik-Ibrahim-Malang-removebg-preview.png" 
-                  alt="UIN Malang Logo" 
-                  width={36} 
-                  height={36} 
-                  className="object-contain opacity-90"
-                />
-                <span className="text-[11px] font-bold text-white/70 uppercase tracking-[0.2em] leading-none pt-1">UIN Malang</span>
-              </div>
-            </div>
-
             <h1 className="text-5xl md:text-7xl font-semibold tracking-tight leading-[1.1] relative">
               <span className="text-white drop-shadow-lg">On-device biometric verification</span>
               <br />
