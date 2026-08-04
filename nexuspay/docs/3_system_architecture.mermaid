@@ -1,0 +1,66 @@
+flowchart TB
+    subgraph Device["Perangkat Android Pengguna"]
+        UI["Mobile App<br/>Kotlin + Jetpack Compose"]
+        JNI["JNI Bridge"]
+        NEXUS["NexusAI Core SDK (.aar)<br/>C++ Native Engine<br/>Gate0 DRM -> Gate1 HAL -> Gate2A Moire -> Gate2B AI -> Memory Wipe"]
+        UI --> JNI --> NEXUS
+        NEXUS -. LivenessResult .-> UI
+    end
+
+    subgraph Gateway["API Gateway"]
+        GW["Kong / API Gateway<br/>TLS + Rate Limit + Auth"]
+    end
+
+    subgraph Backend["Backend Microservices"]
+        AUTH["auth-service"]
+        KYC["kyc-orchestrator-service<br/>OCR + Face Match + Dukcapil check"]
+        LEDGER["ledger-service"]
+        PAY["payment-gateway-service"]
+        NOTIF["notification-service"]
+        FRAUD["fraud-risk-service"]
+        ADMIN["admin-backoffice-service"]
+    end
+
+    subgraph Data["Data Layer"]
+        PG[("PostgreSQL<br/>Ledger & Akun")]
+        REDIS[("Redis Cache")]
+        OBJ[("Object Storage<br/>Terenkripsi AES-256")]
+        MQ{{"Kafka / RabbitMQ"}}
+    end
+
+    subgraph External["Integrasi Eksternal"]
+        DUKCAPIL["API Dukcapil<br/>(via bank/partner)"]
+        BIFAST["BI-FAST Switching"]
+        QRIS["QRIS Acquirer"]
+        OTP["SMS/WhatsApp OTP Gateway"]
+        FCM["Firebase Cloud Messaging"]
+        CBS["Core Banking System<br/>Bank Mitra"]
+    end
+
+    UI -->|HTTPS/TLS 1.3| GW
+    GW --> AUTH
+    GW --> KYC
+    GW --> LEDGER
+    GW --> PAY
+
+    AUTH --> OTP
+    AUTH --> REDIS
+
+    KYC --> DUKCAPIL
+    KYC --> OBJ
+    KYC --> PG
+    KYC --> MQ
+
+    LEDGER --> PG
+    LEDGER --> CBS
+
+    PAY --> BIFAST
+    PAY --> QRIS
+    PAY --> MQ
+
+    MQ --> NOTIF
+    MQ --> FRAUD
+    NOTIF --> FCM
+
+    FRAUD --> ADMIN
+    ADMIN --> PG

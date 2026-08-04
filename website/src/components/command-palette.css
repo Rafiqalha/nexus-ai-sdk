@@ -1,0 +1,91 @@
+/* Linear style for cmdk */
+.cmdk-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  max-width: 640px;
+  background: #0B0E14;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  box-shadow: 0 16px 70px rgba(0, 0, 0, 0.5);
+  padding: 0;
+  z-index: 9999;
+  font-family: var(--font-instrument-sans), sans-serif;
+}
+
+.cmdk-dialog [cmdk-root] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.cmdk-dialog [cmdk-input] {
+  width: 100%;
+  padding: 20px;
+  font-size: 18px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #F5F7FA;
+  outline: none;
+  border-radius: 12px 12px 0 0;
+}
+
+.cmdk-dialog [cmdk-input]::placeholder {
+  color: #64748B;
+}
+
+.cmdk-dialog [cmdk-list] {
+  max-height: 400px;
+  overflow: auto;
+  padding: 12px;
+}
+
+.cmdk-dialog [cmdk-group-heading] {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.cmdk-dialog [cmdk-item] {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #A1A1AA;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.1s ease;
+}
+
+.cmdk-dialog [cmdk-item][data-selected="true"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: #F5F7FA;
+}
+
+.cmdk-dialog [cmdk-item] svg {
+  margin-right: 12px;
+  color: inherit;
+}
+
+.cmdk-dialog [cmdk-empty] {
+  padding: 24px;
+  text-align: center;
+  color: #64748B;
+  font-size: 14px;
+}
+
+/* Background Overlay */
+[data-cmdk-overlay] {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 9998;
+}
