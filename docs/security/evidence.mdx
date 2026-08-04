@@ -1,0 +1,94 @@
+---
+title: "Evidence"
+description: "How Nexus guarantees cryptographic proof of verification in a zero-trust environment."
+---
+
+<DocMeta appliesTo="Platform, Backend" difficulty="Advanced" readTime="6 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+A simple `true` or `false` boolean returned by a mobile SDK cannot be trusted. A compromised Android device or a malicious Xposed module can easily overwrite `false` to `true` in the device's RAM.
+
+## Quick Example
+
+Extracting the evidence payload on the client:
+
+```kotlin
+NexusVerification.start(this, config) { result ->
+    if (result.decision == Decision.ACCEPT) {
+        // DO NOT trust this blindly!
+        // Send the evidence to your backend.
+        val payload = result.evidence.jwsToken
+        apiClient.submitVerification(payload)
+    }
+}
+```
+
+Verifying the evidence on your Node.js backend:
+
+```javascript
+const jwt = require('jsonwebtoken');
+
+// The Nexus public key (shared out-of-band or via JWKS)
+const publicKey = '-----BEGIN PUBLIC KEY...';
+
+try {
+  const decoded = jwt.verify(req.body.payload, publicKey, { algorithms: ['EdDSA'] });
+  console.log("Verified user:", decoded.userId);
+  console.log("Liveness Score:", decoded.gates.liveness.score);
+} catch(err) {
+  console.error("Spoofed or tampered payload detected!");
+}
+```
+
+## Overview
+
+**Evidence** is the cryptographic solution to this problem. Instead of returning a boolean, Nexus generates a JSON Web Signature (JWS) signed by a private key securely held within the C++ Sandbox (or Android Keystore). Your backend server verifies this signature to prove the verification genuinely happened.
+
+## When should I use this?
+
+You must verify Evidence **on your backend server** for every single successful verification. If your architecture relies on the client app telling the backend "verification was successful", you are vulnerable to result-spoofing attacks.
+
+## How it works
+
+<ExecutionFlow>
+{`
+  Client Device                   Backend Server
+ 
+ ┌──────────────┐                 ┌──────────────┐
+ │   Runtime    │                 │              │
+ │  generates   │──── JWS ───────>│   Verifies   │
+ │   Evidence   │                 │   Signature  │
+ └──────────────┘                 └──────────────┘
+ (Signed by Ed25519                (Using Public Key)
+  Private Key)
+`}
+</ExecutionFlow>
+
+1. The Execution Session reaches a terminal state (`ACCEPT`).
+2. The Evidence Engine collects metadata: Risk scores, timestamps, and the server-provided `nonce`.
+3. The engine creates a JWS payload and signs it using an Ed25519 private key.
+4. The host app forwards this token to the backend.
+
+<Callout type="design">
+Why JWS and not a custom binary format?
+Because JWS (RFC 7515) is universally supported. Every backend language (Java, Go, Node, Python) has native libraries to verify JWS tokens, making backend integration frictionless.
+</Callout>
+
+## Failure Model
+
+| Threat | Mitigation | Residual Risk |
+| --- | --- | --- |
+| **Result Spoofing** | Attacker flips memory boolean to `ACCEPT`. The backend rejects it because the JWS signature is either missing or invalid. | None |
+| **Replay Attack** | Attacker replays an old, valid JWS token. The backend rejects it because the `nonce` or `exp` (expiration time) in the token is stale. | Low |
+| **Key Extraction** | Attacker extracts the private key from the APK. Mitigation: Nexus delegates signing to the Android Hardware Keystore (TEE) when available. | Medium (on rooted, non-TEE devices) |
+
+<Callout type="security">
+The `nonce` is critical. Before starting a verification, your backend should generate a random UUID (`nonce`) and send it to the client. The client passes this into `NexusVerification.start()`. 
+When the backend receives the JWS Evidence, it must check that the `nonce` inside the token matches the one it issued 5 minutes ago. This absolutely prevents Replay Attacks.
+</Callout>
+
+## Next steps
+
+<Progression prev="Execution Runtime" prevHref="/docs/runtime/execution-runtime" next="Troubleshooting" nextHref="/docs/resources/troubleshooting" />
+

@@ -1,0 +1,85 @@
+---
+title: "NexusVerification API"
+description: "The primary entry point for launching the Nexus AI runtime on Android."
+---
+
+<DocMeta appliesTo="Android SDK" difficulty="Intermediate" readTime="4 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+The `NexusVerification` class is a singleton facade. 
+
+## Quick Example
+
+```kotlin
+NexusVerification.start(activity, config) { result ->
+    if (result.decision == Decision.ACCEPT) {
+        val jwt = result.evidence.jwsToken
+        sendToBackend(jwt)
+    }
+}
+```
+
+## Overview
+
+It exposes a single method: `start()`. 
+
+You pass a configuration. It boots the runtime, renders the UI, and returns a cryptographic result.
+
+## Why do we use a Callback?
+
+Why not RxJava, Coroutines, or LiveData?
+
+Because Nexus aims for maximum ABI stability and minimal transitive dependencies. By using standard Kotlin high-order functions (callbacks), we guarantee compatibility across any architecture your app uses without forcing you to upgrade your RxJava version.
+
+## How does the API execute?
+
+<ExecutionFlow>
+{`
+Host App                 NexusVerification              Runtime
+   │                            │                          │
+   ├── start(config, callback) ─>                          │
+   │                            ├── Validates Config ─────>│
+   │                            │                          │
+   │                            ├── Mounts UI              │
+   │                            │                          │
+   │                            │<── Verification Loop ───>│
+   │                            │                          │
+   │<── callback(NexusResult) ──┤                          │
+`}
+</ExecutionFlow>
+
+## Configuration
+
+The `start()` method requires two arguments:
+1. `activity`: The host `ComponentActivity` (used to launch the underlying Camera UI).
+2. `config`: A `NexusConfig` builder object.
+
+```kotlin
+val config = NexusConfig.Builder()
+    .setNonce("123e4567-e89b-12d3")
+    .setTheme(NexusTheme.SYSTEM)
+    .setStrictness(NexusStrictness.BALANCED)
+    .build()
+```
+
+## What happens next?
+
+The callback fires exactly once. It returns a `NexusResult` object containing the terminal decision.
+
+## Common Mistakes
+
+- ❌ **Calling start() from a background thread**
+  `NexusVerification.start()` initiates an Android `Activity`. It **must** be called from the Main UI thread.
+- ❌ **Storing the callback globally**
+  Never store the callback reference in a global static variable. This will cause massive memory leaks because the callback inherently captures the host Activity context.
+
+<Callout type="engineering">
+`NexusVerification` deliberately hides the C++ `ExecutionSession` from the JVM.
+Reason: Pointers are dangerous. If the JVM holds a reference to a C++ session and the user backgrounds the app, the OS might kill the C++ memory space, leading to a segfault. By encapsulating it, Nexus guarantees memory safety.
+</Callout>
+
+## Next steps
+
+<Progression prev="Android Integration" prevHref="/docs/android/integration" next="Architecture Overview" nextHref="/docs/architecture/overview" />
+

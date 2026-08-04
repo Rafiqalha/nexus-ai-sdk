@@ -1,0 +1,84 @@
+---
+title: "Architecture Overview"
+description: "The core design principles and execution model of the Nexus AI Runtime."
+---
+
+<DocMeta appliesTo="Platform" difficulty="Beginner" readTime="5 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+## Overview
+
+Nexus is a **Platform-Agnostic AI Runtime** built in C++17. 
+
+It is not simply an Android library. It is an isolated execution engine that ingests camera frames, runs ML models (capabilities) in a sandboxed environment, and generates cryptographically signed evidence.
+
+The architecture is built on three pillars:
+- **Zero-Trust**: The host OS (Android/iOS) is untrusted.
+- **Zero-Copy**: Pixels are never copied into the JVM.
+- **Offline-First**: No biometric data ever leaves the device.
+
+## Concept
+
+<ExecutionFlow>
+{`
+Host App (Android/iOS)
+      │
+      ▼
+JNI / FFI Boundary
+      │
+      ▼
+Execution Runtime (C++) ──────┐
+      │                       │
+      ▼                       ▼
+Capability Graph         Memory Arena
+(Liveness, OCR)          (Zero-on-Free)
+      │
+      ▼
+Evidence Engine
+      │
+      ▼
+Signed Result (JWS)
+`}
+</ExecutionFlow>
+
+## Architecture
+
+At its core, Nexus is driven by the `Execution Runtime`. 
+
+When an application starts a verification, the Runtime orchestrates the following flow:
+1. Allocates an `Execution Session` and a secure `Memory Arena`.
+2. Assembles a `Capability Graph` based on the requested configuration (e.g., Liveness only vs Liveness + OCR).
+3. Evaluates frames in hard real-time (< 60ms/frame).
+4. Emits a `Decision` (Accept/Reject/Retry) backed by cryptographic `Evidence`.
+
+<Callout type="design">
+Why use a graph-based execution model instead of a monolithic function?
+Because it allows dynamic scheduling. If the face is too blurry, the graph short-circuits the heavy Liveness model and immediately returns `Retry`. This saves battery and prevents thermal throttling.
+</Callout>
+
+## Performance Notes
+
+Nexus is aggressively optimized for mobile constraints.
+- **Peak Memory**: Strictly capped (default 50MB).
+- **Latency**: Sub-60ms per frame to maintain a smooth 15+ FPS UI feed.
+- **Binary Size**: < 8MB overhead added to your APK.
+
+## Failure Model
+
+How the architecture handles critical failures:
+
+| Threat | Architecture Mitigation | Residual Risk |
+| --- | --- | --- |
+| Memory Scraping | All intermediate tensors are destroyed using `Zero-on-Free` the moment a session ends. | Low |
+| OS Compromise | The Runtime generates cryptographic `Evidence` signed by a private key. If the OS alters the decision, the backend signature verification will fail. | Low |
+| Model Swap | Capabilities are checksummed at load time. If a malicious attacker swaps the `.tflite` model, the runtime refuses to initialize. | None |
+
+<Callout type="engineering">
+The JNI boundary only passes pointers to the `DirectByteBuffer` created by the camera hardware.
+Reason: We eliminate memory copying (serialization), resulting in a massive reduction in JVM Garbage Collection pauses.
+</Callout>
+
+## Next steps
+
+<Progression prev="NexusVerification API" prevHref="/docs/api/nexus-verification" next="Execution Runtime" nextHref="/docs/runtime/execution-runtime" />

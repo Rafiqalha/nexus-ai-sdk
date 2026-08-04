@@ -1,0 +1,73 @@
+---
+title: "Threat Model"
+description: "How Nexus secures biometric data against compromised devices, malicious actors, and memory attacks."
+---
+
+<DocMeta appliesTo="Platform" difficulty="Advanced" readTime="6 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+## Overview
+
+The Nexus Threat Model assumes the **host device is fundamentally compromised**. 
+
+We operate under a `Zero-Trust` philosophy. We assume the Android/iOS operating system could be rooted, the camera driver could be hooked, and the host application memory could be actively scraped by malware.
+
+Nexus protects biometric verifications through:
+- Cryptographic Evidence (JWS)
+- `Zero-on-Free` memory isolation
+- Timestamp/Nonce-based replay protection
+- Capability integrity checksums
+
+## Core Threats & Mitigations
+
+This table outlines the primary attack vectors Nexus defends against.
+
+| Threat | Attack Description | Nexus Mitigation | Residual Risk |
+| --- | --- | --- | --- |
+| **Replay Attack** | An attacker captures a successful verification payload and sends it to the backend multiple times. | **Nonces & Timestamps**: The backend injects a cryptographically secure `nonce` into the session. The Evidence is signed over this nonce. | Low |
+| **Camera Hooking** | Malware hooks the OS camera driver to inject pre-recorded video frames (Deepfake injection). | **Liveness Artifact Detection**: The native Capability Graph detects 2D displays, edge artifacts, and depth inconsistencies inside the injected frames. | Medium |
+| **Memory Scraping** | Malware reads the device RAM to extract raw face embeddings or unencrypted ID cards. | **Zero-on-Free**: The memory arena is explicitly overwritten with zeroes the microsecond the Execution Session ends. | Low |
+| **Result Spoofing** | Attacker uses Xposed/Frida to overwrite the `Decision.REJECT` boolean to `Decision.ACCEPT` in the JVM memory. | **Evidence JWS**: The backend does not trust the boolean. It verifies the Ed25519 signature of the `Evidence` JSON blob generated deep inside the C++ Sandbox. | None |
+| **Model Substitution** | Attacker replaces the ML `.tflite` model with a dummy model that always returns "Liveness Passed". | **Capability Registry**: The Runtime verifies a hardcoded SHA-256 checksum of every plugin and model file during the `Cold Start` phase. | None |
+
+> **Why we designed it this way**
+> Why don't we rely on Android SafetyNet or Play Integrity API alone?
+> Because those APIs only prove the *device* is not rooted. They do not prove that a *live human* is holding the phone. Hardware attestation and biometric liveness must be combined.
+
+## Architecture of Trust
+
+Nexus enforces a strict **Trust Boundary** between the Application and the Runtime.
+
+```text
+       UNTRUSTED                 │        TRUSTED (NEXUS SANDBOX)
+                                 │
+┌─────────────────────────┐      │      ┌─────────────────────────┐
+│     Host Application    │      │      │     Native Runtime      │
+│ (Potentially rooted OS) │      │      │   (C++17, Memory Safe)  │
+└────────────┬────────────┘      │      └────────────▲────────────┘
+             │                   │                   │
+             │                   │                   │
+      Passes Camera Frame   ─────┼────────>  Analyzes Liveness
+                                 │                   │
+                                 │                   │
+     Receives Boolean       <────┼─────    Generates Evidence (JWS)
+     (Can be spoofed)            │         (Cryptographically secure)
+```
+
+## Security Notes
+
+- **API Keys are not secrets**: The `apiKey` used in `NexusVerification.start(apiKey)` is meant for routing and rate-limiting. It is **not** used to encrypt data. The true security relies on the public/private key pair used for the JWS `Evidence`.
+- **Air-Gapped Execution**: The Nexus Runtime does not contain any HTTP/Network libraries. It is physically impossible for the Runtime to phone home or leak data to a third-party server.
+
+## Common Pitfalls
+
+- **Trusting the client boolean**: The most critical mistake you can make is trusting the `NexusResult.decision == ACCEPT` boolean on the client app and proceeding to unlock an account. **You must send the `NexusResult.evidence` string to your backend server and verify the signature.**
+
+---
+
+## Related Pages
+
+<Related href="/docs/security/evidence" title="Evidence" />
+<Related href="/docs/security/cryptography" title="Cryptography" />
+<Related href="/docs/guides/backend-verification" title="Backend Verification" />

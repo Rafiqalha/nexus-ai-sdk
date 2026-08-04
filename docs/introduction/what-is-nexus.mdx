@@ -1,0 +1,73 @@
+---
+title: "What is Nexus?"
+description: "High-performance, zero-trust AI runtime for biometric verification."
+---
+
+<DocMeta appliesTo="Platform" difficulty="Beginner" readTime="3 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+Nexus is an on-device AI Runtime designed to execute biometric verifications. 
+
+## Quick Example
+
+```kotlin
+val config = NexusConfig.Builder().setNonce(backendNonce).build()
+
+NexusVerification.start(this, config) { result ->
+    when (result.decision) {
+        Decision.ACCEPT -> sendToBackend(result.evidence)
+        Decision.REJECT -> blockUser()
+        Decision.RETRY  -> showFeedback(result.message)
+    }
+}
+```
+
+<WhyItMatters>
+By keeping execution entirely on-device, Nexus eliminates network latency and reduces attack surface. You never send raw PII (personally identifiable information) like face images over the internet.
+</WhyItMatters>
+
+## Overview
+
+Unlike traditional cloud APIs, Nexus moves the AI processing directly to the user's phone. It encapsulates ML models within a memory-safe C++ sandbox that generates cryptographic evidence for your backend.
+
+## Why this exists
+
+Cloud-based AI APIs suffer from massive latency (uploading video feeds) and severe privacy concerns. By running the AI locally and only transmitting a signed cryptographic token, Nexus solves both problems simultaneously.
+
+## How it works
+
+<ExecutionFlow>
+{`
+Camera
+   │
+   ▼
+Nexus Runtime
+   │
+   ├── Analyzes frames (Zero-Copy)
+   │
+   ▼
+Evidence Engine
+   │
+   ├── Generates JWS Evidence
+   │
+   ▼
+Backend Server
+`}
+</ExecutionFlow>
+
+<Callout type="engineering">
+Nexus completely bypasses the Java Virtual Machine (JVM) for image processing. 
+
+Reason: Copying a 1080p camera frame to the JVM creates 90MB/sec of garbage collection overhead.
+</Callout>
+
+## Common mistakes
+
+❌ **Treating Nexus like a Cloud API**
+Nexus does not make HTTP requests. You must orchestrate the final HTTP call to your backend to submit the `Evidence`.
+
+## Next steps
+
+<Progression next="Installation" nextHref="/docs/getting-started/installation" />
+

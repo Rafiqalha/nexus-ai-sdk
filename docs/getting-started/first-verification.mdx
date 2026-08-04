@@ -1,0 +1,109 @@
+---
+title: "Your First Verification"
+description: "Walkthrough of a complete biometric verification cycle from start to finish."
+---
+
+<DocMeta appliesTo="Android SDK" difficulty="Beginner" readTime="5 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+A verification cycle captures the user's face, analyzes liveness in real-time, and returns cryptographic proof of the interaction.
+
+## Quick Example
+
+```kotlin
+val config = NexusConfig.Builder()
+    .setNonce(generateSecureNonce())
+    .setStrictness(NexusStrictness.HIGH)
+    .build()
+
+NexusVerification.start(this, config) { result ->
+    when (result.decision) {
+        Decision.ACCEPT -> handleSuccess(result.evidence)
+        Decision.REJECT -> handleFraud(result.message)
+        Decision.RETRY  -> handleUserError(result.message)
+        Decision.ERROR  -> handleSystemError(result.exception)
+    }
+}
+```
+
+### Output
+
+```json
+{
+  "decision": "ACCEPT",
+  "evidence": {
+    "jwsToken": "eyJhbGciOiJFZERTQSJ9.eyJzdWIi...signature"
+  },
+  "message": "Verification successful."
+}
+```
+
+## Overview
+
+You provide a configuration.
+Nexus handles the camera and UI.
+You receive a signed result.
+
+## Why do verification cycles exist?
+
+To prove that the person operating the device is a live human, not a printed photograph, a screen replay, or a 3D mask.
+
+## How does a verification execute?
+
+<ExecutionFlow>
+{`
+Host App         Nexus SDK           Native Runtime         Backend
+   │                 │                      │                  │
+   │── start() ─────>│                      │                  │
+   │                 ├── Create Session ───>│                  │
+   │                 │                      ├── Analyze Frame  │
+   │                 │                      ├── Analyze Frame  │
+   │                 │<── Generate JWS ─────┤                  │
+   │<── NexusResult ─┤                      │                  │
+   │                 │                      │                  │
+   │────────────── Submit JWS ────────────────────────────────>│
+`}
+</ExecutionFlow>
+
+1. **Initialization**: The SDK acquires camera locks and initializes the Native Arena.
+2. **Execution**: Frames are fed sequentially to the Capability Graph.
+3. **Completion**: A terminal decision (`ACCEPT` or `REJECT`) is reached.
+4. **Teardown**: The camera is released, and the memory arena is zeroed out.
+
+> **Why we designed it this way**
+> We encapsulate the entire camera UI and processing loop inside `NexusVerification.start()`.
+> Reason: Managing CameraX lifecycles correctly across 20,000 Android device models is notoriously difficult. Nexus absorbs this complexity so you don't have to.
+
+## Configuration
+
+You must provide a `nonce` to prevent replay attacks.
+
+```kotlin
+val config = NexusConfig.Builder()
+    .setNonce("your-backend-uuid") 
+    .build()
+```
+
+## What happens next?
+
+Once you receive a `Decision.ACCEPT`, you must validate the `evidence` payload on your backend server.
+
+## Common Mistakes
+
+- ❌ **Trusting the client boolean**
+  Never unlock a user account just because `result.decision == ACCEPT`. Always verify the JWS on your backend.
+- ❌ **Hardcoding the nonce**
+  Using a static string like `"12345"` for the nonce defeats replay protection. Always generate a fresh UUID from your server.
+- ❌ **Ignoring RETRY states**
+  `Decision.RETRY` means the user was in the dark or moving too fast. Always prompt the user to try again.
+
+<Callout type="engineering">
+The `NexusResult` is deeply immutable.
+Reason: It prevents accidental modification of the decision payload by downstream RxJava/Coroutines mapping functions before it is serialized to your backend.
+</Callout>
+
+## Next steps
+
+<Progression prev="Quickstart" prevHref="/docs/getting-started/quickstart" next="Android Integration" nextHref="/docs/android/integration" />
+

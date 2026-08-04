@@ -1,0 +1,90 @@
+---
+title: "Execution Runtime"
+description: "The core engine responsible for orchestrating biometric verification safely."
+---
+
+<DocMeta appliesTo="Runtime" difficulty="Advanced" readTime="5 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+The **Execution Runtime** is the beating heart of Nexus. 
+
+## Quick Example
+
+You rarely instantiate the runtime directly unless you are building a custom wrapper. If you are, it looks like this:
+
+```cpp
+// 1. Initialize the global runtime
+auto runtime = nexus::Runtime::GetInstance();
+
+// 2. Configure thread limits and memory budgets
+nexus::RuntimeConfig config;
+config.max_threads = 2;
+config.peak_memory_mb = 50;
+runtime->Initialize(config);
+
+// 3. Register plugins (Capabilities)
+runtime->RegisterPlugin(new nexus::VisionNativePlugin());
+
+// The runtime is now ready to spawn Execution Sessions.
+```
+
+## Overview
+
+It is a C++17 singleton engine that bridges the gap between the host operating system (Android/iOS) and the ML capabilities (Liveness, OCR). 
+
+The Runtime owns:
+- The Capability Registry (loads `.tflite` models)
+- The Memory Allocator (manages Arenas)
+- The Thread Pool (schedules graph nodes)
+
+## When should I use this?
+
+You only interact with the `ExecutionRuntime` if you are:
+1. Building a custom adapter for a new platform (e.g., Flutter, Desktop C++).
+2. Tuning global performance parameters like thread count or memory budgets.
+3. Loading proprietary, custom capability plugins.
+
+## Architecture
+
+<ExecutionFlow>
+{`
+┌─────────────────────────────────────────────────────┐
+│                 Execution Runtime                   │
+│                                                     │
+│   ┌──────────────┐  ┌──────────────┐  ┌─────────┐   │
+│   │ Capability   │  │ Global       │  │ Thread  │   │
+│   │ Registry     │  │ Allocator    │  │ Pool    │   │
+│   └──────────────┘  └──────────────┘  └─────────┘   │
+│                                                     │
+│   ┌─────────────────────────────────────────────┐   │
+│   │              Active Sessions                │   │
+│   │   [Session A]   [Session B]   [Session C]   │   │
+│   └─────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────┘
+`}
+</ExecutionFlow>
+
+<Callout type="design">
+Why is the Runtime a singleton, but Sessions are ephemeral?
+Loading Neural Network weights from disk to RAM is slow (Cold Start). The Singleton Runtime loads weights *once* into the `Capability Registry`. Ephemeral sessions then execute against these pre-loaded weights, achieving ultra-fast "Warm Starts".
+</Callout>
+
+## Failure Model
+
+| Threat | Mitigation | Residual Risk |
+| --- | --- | --- |
+| Out of Memory (OOM) | The Global Allocator enforces a strict `peak_memory_mb` limit. If a new session exceeds this, `CreateSession()` fails gracefully rather than crashing the OS. | None |
+| Capability Corruption | The Registry validates the SHA-256 hash of all loaded models against a hardcoded manifest. | None |
+| Thread Starvation | The Thread Pool operates on fixed-size worker threads with normal priority, preventing the host OS UI from freezing. | Low |
+
+<Callout type="engineering">
+The Execution Runtime is intentionally decoupled from camera or hardware APIs. 
+
+It has **no concept of a "Camera"**. It only understands `nexus::Frame`, which is just a pointer to a chunk of memory. This pure functional design allows the Runtime to run identical unit tests on a Linux server and an Android phone, guaranteeing consistent cross-platform behavior.
+</Callout>
+
+## Next steps
+
+<Progression prev="Architecture Overview" prevHref="/docs/architecture/overview" next="Evidence" nextHref="/docs/security/evidence" />
+

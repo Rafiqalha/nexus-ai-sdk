@@ -1,0 +1,117 @@
+---
+title: "Execution Session"
+description: "The isolated lifecycle of a single biometric verification."
+---
+
+<DocMeta appliesTo="Runtime" difficulty="Intermediate" readTime="4 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+## Overview
+
+Every verification runs inside an **Execution Session**. 
+
+An execution session owns:
+- memory arenas
+- capability graph (e.g., Liveness + OCR)
+- temporary evidence
+- execution state
+
+When the session ends, every temporary allocation is completely wiped.
+
+## Quick Example
+
+Starting and destroying a session via the C++ Runtime:
+
+```cpp
+auto runtime = nexus::Runtime::GetInstance();
+auto session = runtime->CreateSession(nexus::Config::Strict());
+
+nexus::Decision decision = nexus::Decision::PENDING;
+while (decision == nexus::Decision::PENDING) {
+    decision = session->ProcessFrame(GetNextFrame());
+}
+
+std::string evidence = session->GetEvidenceJWS();
+runtime->DestroySession(session);
+```
+
+## When should I use this?
+
+You rarely interact with the `ExecutionSession` directly unless you are building a custom platform adapter (e.g., integrating Nexus into a custom embedded Linux device). 
+If you are using the **Android SDK**, `NexusVerification.start()` automatically manages the session lifecycle for you.
+
+## How it works
+
+The session operates as a strict state machine. It accumulates temporal state across multiple frames until it reaches a terminal decision.
+
+```text
+       Created
+          │
+          ▼
+       Running  <──┐
+          │        │ (Feed Frames)
+          ▼        │
+ Collecting Evidence
+          │
+          ▼
+       Decision (Accept/Reject/Retry)
+          │
+          ▼
+      Destroyed
+```
+
+1. **Created**: Pre-allocates memory.
+2. **Running**: Feeds frames into the Capability Graph.
+3. **Collecting Evidence**: If Liveness passes, the session signs the result.
+4. **Destroyed**: Executes `Zero-on-Free` memory wipe.
+
+## Architecture
+
+```text
+┌─────────────────────────────────────┐
+│          Execution Session          │
+│                                     │
+│  ┌───────────┐       ┌───────────┐  │
+│  │ Memory    │       │ State     │  │
+│  │ Arena     │       │ Machine   │  │
+│  └─────┬─────┘       └─────┬─────┘  │
+│        │                   │        │
+│  ┌─────▼───────────────────▼─────┐  │
+│  │       Capability Graph        │  │
+│  └───────────────────────────────┘  │
+└─────────────────────────────────────┘
+```
+
+> **Why we designed it this way**
+> Why is the Capability Graph encapsulated inside the Session rather than shared globally?
+> Because biometric verification requires temporal state (tracking a face across 30 frames). Sharing graphs across sessions would risk cross-session data contamination.
+
+## Failure Model
+
+| Threat | Mitigation | Residual Risk |
+| --- | --- | --- |
+| App crashes during verification | OS reclaims memory; Session is automatically destroyed. | Low |
+| Frame injection attack | Session enforces monotonically increasing timestamps. | Low |
+| Out of Memory (OOM) | Pre-allocates fixed arena. Fails on `CreateSession()`, not mid-verification. | None |
+
+## Performance Notes
+
+- **Allocation**: `< 1ms`. Memory is drawn from the Runtime's global pool.
+- **GC Overhead**: None. The session uses fixed-size arenas.
+
+> **Engineering Notes**
+> The `ProcessFrame()` method is intentionally **synchronous and blocking**.
+> Reason: It avoids race conditions where a slow frame processing loop queues up hundreds of stale frames, leading to thermal throttling.
+
+## Security Notes
+
+A session explicitly zeroes out its memory arena when `DestroySession()` is called. 
+This guarantees that raw face embeddings and unencrypted frames cannot be dumped from RAM after the verification completes.
+
+---
+
+## Related Pages
+
+<Related href="/docs/architecture/capability-graph" title="Capability Graph" />
+<Related href="/docs/security/evidence" title="Evidence" />

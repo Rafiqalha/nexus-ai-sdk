@@ -1,0 +1,68 @@
+---
+title: "Verify Result"
+description: "Understand and handle the NexusResult object returned by the SDK."
+---
+
+<DocMeta appliesTo="Android SDK" difficulty="Beginner" readTime="4 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+The `NexusResult` object represents the terminal state of a verification session. It contains the final decision and the cryptographic evidence required by your backend.
+
+## Quick Example
+
+```kotlin
+NexusVerification.start(this, config) { result ->
+    when (result.decision) {
+        Decision.ACCEPT -> {
+            // The face is real and matched the constraints.
+            // Submit the JWS evidence to your backend.
+            submitJws(result.evidence.jwsToken)
+        }
+        Decision.REJECT -> {
+            // A presentation attack (spoof) was detected.
+            showError("Verification failed.")
+        }
+        Decision.RETRY -> {
+            // Environmental issue (too dark, blurry, etc).
+            // Prompt the user to try again.
+            showRetryPrompt(result.message)
+        }
+        Decision.ERROR -> {
+            // Fatal system error (e.g. camera failed).
+            logToCrashlytics(result.exception)
+        }
+    }
+}
+```
+
+<ExpectedResult>
+✔ Returns exactly one `NexusResult` per session.
+✔ `Decision.ACCEPT` guarantees `result.evidence` is non-null.
+</ExpectedResult>
+
+## The Decision Matrix
+
+Nexus abstracts complex ML confidence scores into four deterministic states:
+
+- `ACCEPT`: The user passed all checks (Liveness, Face Match).
+- `REJECT`: A spoof attack (print, screen, mask) was detected with high confidence.
+- `RETRY`: The runtime could not make a confident decision due to environmental factors (e.g., poor lighting, motion blur).
+- `ERROR`: A catastrophic failure occurred (e.g., missing permissions, out of memory).
+
+<Callout type="design">
+Why abstract ML scores into Enums?
+Because raw confidence scores (e.g. `liveness: 0.98`) force every developer to hardcode thresholds, leading to inconsistent security across integrations. Nexus manages the thresholds internally.
+</Callout>
+
+## Handling Evidence
+
+When the decision is `ACCEPT` or `REJECT`, the SDK generates an `Evidence` object containing a `jwsToken`. This token is a signed JSON Web Signature that proves the decision was made by the Nexus runtime and not tampered with by a compromised OS.
+
+<WhyItMatters>
+Never trust the boolean `Decision` on the client side for authorization. A rooted device can use Frida or Xposed to hook the `start()` callback and force it to return `Decision.ACCEPT`. True security is achieved by verifying the `jwsToken` on your backend.
+</WhyItMatters>
+
+## Next steps
+
+<Progression prev="Verify Your First Face" prevHref="/docs/getting-started/first-verification" next="Android Integration" nextHref="/docs/android/integration" />

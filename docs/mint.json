@@ -1,0 +1,79 @@
+{
+  "$schema": "https://mintlify.com/schema.json",
+  "name": "Nexus",
+  "logo": {
+    "dark": "/logo/dark.svg",
+    "light": "/logo/light.svg"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#3B82F6",
+    "light": "#60A5FA",
+    "dark": "#1D4ED8",
+    "background": {
+      "dark": "#0B0F19"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/nexus-ai"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Dashboard",
+    "url": "https://dashboard.nexus.ai"
+  },
+  "navigation": [
+    {
+      "group": "Introduction",
+      "pages": [
+        "introduction/what-is-nexus"
+      ]
+    },
+    {
+      "group": "Getting Started",
+      "pages": [
+        "getting-started/installation",
+        "getting-started/quickstart",
+        "getting-started/first-verification"
+      ]
+    },
+    {
+      "group": "Android",
+      "pages": [
+        "android/integration"
+      ]
+    },
+    {
+      "group": "API",
+      "pages": [
+        "api/nexus-verification"
+      ]
+    },
+    {
+      "group": "Architecture",
+      "pages": [
+        "architecture/overview"
+      ]
+    },
+    {
+      "group": "Runtime",
+      "pages": [
+        "runtime/execution-runtime"
+      ]
+    },
+    {
+      "group": "Security",
+      "pages": [
+        "security/evidence"
+      ]
+    },
+    {
+      "group": "Resources",
+      "pages": [
+        "resources/troubleshooting"
+      ]
+    }
+  ]
+}

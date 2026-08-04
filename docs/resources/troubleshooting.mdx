@@ -1,0 +1,81 @@
+---
+title: "Troubleshooting"
+description: "How to resolve the most common integration and runtime errors."
+---
+
+<DocMeta appliesTo="Platform" difficulty="Beginner" readTime="5 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+When a verification fails at the system level, Nexus returns a `Decision.ERROR` alongside an exception payload.
+
+## Quick Example
+
+```kotlin
+NexusVerification.start(this, config) { result ->
+    if (result.decision == Decision.ERROR) {
+        val errorCode = result.exception?.code
+        Log.e("Nexus", "Failed with code: $errorCode")
+        
+        when(errorCode) {
+            "ERR_CAMERA_UNAVAILABLE" -> promptCameraPermissions()
+            "ERR_CHECKSUM_MISMATCH" -> updateSdkBinary()
+        }
+    }
+}
+```
+
+## Overview
+
+This guide lists the most common errors you will encounter during integration and how to resolve them immediately.
+
+## Common Errors
+
+### `ERR_CAMERA_UNAVAILABLE`
+
+**Why did this happen?**
+The host OS refused to grant Nexus access to the camera hardware.
+
+**How to fix it:**
+Ensure you have declared the camera permission in your `AndroidManifest.xml` and actually requested the permission from the user at runtime *before* calling `NexusVerification.start()`.
+
+### `ERR_UNSUPPORTED_ABI`
+
+**Why did this happen?**
+You are trying to run the SDK on a device architecture that Nexus does not support (e.g., `x86` emulator).
+
+**How to fix it:**
+Nexus relies on highly optimized C++ binaries compiled for `arm64-v8a` and `armeabi-v7a`. You must test your application on a physical Android device, not a generic x86 Android Studio emulator.
+
+### `ERR_CHECKSUM_MISMATCH`
+
+**Why did this happen?**
+The Native Runtime detected that the ML `.tflite` model files have been tampered with or corrupted during the APK build process.
+
+**How to fix it:**
+Do not apply ProGuard obfuscation or compression to the Nexus assets. Add the following to your `build.gradle.kts` to prevent the Android Gradle Plugin from compressing the models:
+```kotlin
+android {
+    aaptOptions {
+        noCompress("tflite")
+    }
+}
+```
+
+### `ERR_JNI_INIT_FAILED`
+
+**Why did this happen?**
+The Java layer failed to load the `libnexus.so` native library into memory.
+
+**How to fix it:**
+This typically happens in aggressive multi-process applications where the SDK is initialized in a background service process that lacks proper memory permissions. Ensure `NexusVerification.start()` is called from your main UI process.
+
+<Callout type="engineering">
+We deliberately crash the verification process if a checksum mismatch occurs, rather than falling back to a "safe mode".
+Reason: A corrupted model guarantees undefined ML behavior, which completely voids the cryptographic integrity of the Evidence. Failing fast protects your backend.
+</Callout>
+
+## Next steps
+
+<Progression prev="Evidence" prevHref="/docs/security/evidence" />
+

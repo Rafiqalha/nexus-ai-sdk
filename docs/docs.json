@@ -1,0 +1,67 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "NexusAI Developer Platform",
+  "colors": {
+    "primary": "#11C5BF",
+    "light": "#11C5BF",
+    "dark": "#11C5BF"
+  },
+  "favicon": "https://mintlify.com/favicon.svg",
+  "navigation": {
+    "anchors": [
+      {
+        "anchor": "Documentation",
+        "icon": "book-open",
+        "tabs": [
+          {
+            "tab": "Android SDK",
+            "groups": [
+              {
+                "group": "Getting Started",
+                "pages": [
+                  "android/integration_guide",
+                  "android/migration"
+                ]
+              },
+              {
+                "group": "API Reference",
+                "pages": [
+                  "android/api_reference"
+                ]
+              },
+              {
+                "group": "Security & Architecture",
+                "pages": [
+                  "android/security"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "logo": {
+    "light": "https://raw.githubusercontent.com/mintlify/themes/main/light-logo.svg",
+    "dark": "https://raw.githubusercontent.com/mintlify/themes/main/dark-logo.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Rafiqalha/nexus-ai-sdk"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get Started",
+      "href": "https://nexusai.com"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/Rafiqalha/nexus-ai-sdk"
+    }
+  }
+}

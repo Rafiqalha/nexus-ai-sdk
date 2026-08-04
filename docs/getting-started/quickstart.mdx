@@ -1,0 +1,90 @@
+---
+title: "Quickstart"
+description: "Get Nexus running in your Android application in under 5 minutes."
+---
+
+<DocMeta appliesTo="Android SDK" difficulty="Beginner" readTime="4 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+Integrating the Nexus SDK into your Android application is designed to be frictionless. You configure the session, launch the UI, and handle the cryptographic result.
+
+<Prerequisites>
+- Nexus SDK successfully installed and Gradle synced
+- Camera permission requested in your Activity
+- An internet connection for your backend to verify the JWS
+</Prerequisites>
+
+## Quick Example
+
+```kotlin
+// 1. Build the configuration with a secure nonce from your backend
+val config = NexusConfig.Builder()
+    .setNonce("a1b2c3d4-e5f6-7890")
+    .setTheme(NexusTheme.DARK)
+    .build()
+
+// 2. Launch the verification flow
+NexusVerification.start(this, config) { result ->
+    if (result.decision == Decision.ACCEPT) {
+        val jws = result.evidence.jwsToken
+        // Forward the JWS to your backend for signature verification
+        submitToBackend(jws)
+    }
+}
+```
+
+<ExpectedResult>
+✔ The camera UI appears immediately.
+✔ The user's face is scanned.
+✔ The UI closes and the callback receives `Decision.ACCEPT`.
+</ExpectedResult>
+
+<WhyItMatters>
+The Quickstart abstracts away thousands of lines of complex Android CameraX and C++ JNI code. You focus purely on handling the business logic of the verification result.
+</WhyItMatters>
+
+## Why this exists
+
+Why encapsulate the UI inside `NexusVerification.start()`?
+
+Because managing camera lifecycles and passing raw hardware buffers to native code is incredibly error-prone across Android's fragmented hardware ecosystem. The Quickstart method provides a guaranteed safe path.
+
+## How it works
+
+<ExecutionFlow>
+{`
+Host Activity
+      │
+      ├── NexusVerification.start()
+      │
+      ▼
+Nexus Camera UI
+      │
+      ├── Acquires Camera Lock
+      ├── Boots C++ Runtime
+      ├── Processes Frames
+      │
+      ▼
+Host Activity
+      │
+      └── Callback receives NexusResult
+`}
+</ExecutionFlow>
+
+<Callout type="design">
+The Nexus SDK does not require Internet permissions in your `AndroidManifest.xml`. It operates 100% offline.
+</Callout>
+
+## Common mistakes
+
+❌ **Missing Camera Permissions**
+The SDK requires the camera permission. If you do not request it at runtime before calling `start()`, the SDK will immediately return `Decision.ERROR`.
+
+❌ **Testing on Emulators**
+Emulators lack hardware acceleration (NNAPI) and have poor camera emulation. Always test biometric liveness on physical devices.
+
+## Next steps
+
+<Progression prev="Installation" prevHref="/docs/getting-started/installation" next="First Verification" nextHref="/docs/getting-started/first-verification" />
+

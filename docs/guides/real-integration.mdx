@@ -1,0 +1,98 @@
+---
+title: "Real Integration: NexusPay"
+description: "A case study on integrating Nexus SDK into a real banking application."
+---
+
+# Real Integration: NexusPay
+
+Saat mengevaluasi sebuah SDK, developer sering kali skeptis terhadap tutorial *Hello World*. Mengintegrasikan SDK ke aplikasi nyata—dengan arsitektur modular, *dependency injection* (Hilt), dan *state management* (ViewModel/Compose)—sering kali mengungkap utang teknis dan kompleksitas yang disembunyikan.
+
+Dalam studi kasus ini, kami akan mendemonstrasikan bagaimana **Nexus SDK** diintegrasikan secara nyata ke dalam **NexusPay**, sebuah aplikasi perbankan digital *open-source*.
+
+---
+
+## 1. Titik Integrasi (Integration Point)
+
+Di NexusPay, *flow* registrasi pengguna berakhir pada pembuatan draf akun (Draft Account). Untuk mengaktifkan akun tersebut, institusi keuangan wajib melakukan verifikasi KYC sesuai regulasi OJK / Bank Indonesia.
+
+Flow arsitekturnya terlihat seperti ini:
+
+<ExecutionFlow
+  steps={[
+    { label: "Create Account", status: "completed" },
+    { label: "Draft Account Created", status: "completed" },
+    { label: "Start Nexus Verification", status: "active" },
+    { label: "Face Verification", status: "waiting" },
+    { label: "Send JWS Evidence", status: "waiting" },
+    { label: "Activate Account", status: "waiting" }
+  ]}
+/>
+
+Daripada harus membangun UI kamera khusus, mengatur *liveness detection*, mengelola *memory arena* C++, dan mengenkripsi hasil *(evidence)*, developer NexusPay **hanya perlu menyuntikkan 7 baris kode** dari Nexus SDK.
+
+---
+
+## 2. Implementasi Kode
+
+Integrasi ini dilakukan di dalam `OnboardingScreen.kt` yang dibangun menggunakan Jetpack Compose. 
+
+### API Fluent Builder
+
+Desain Nexus SDK menggunakan arsitektur *Fluent Builder* yang sangat intuitif. Tidak ada manajemen *lifecycle* rumit, tidak ada *callback hell*, dan tidak ada inisialisasi mesin ML yang manual.
+
+Berikut adalah satu-satunya *commit* yang dibutuhkan pada layar tersebut:
+
+```kotlin
+// feature-onboarding/src/main/java/com/nexuspay/.../OnboardingScreen.kt
+
++ val context = LocalContext.current
++ Button(onClick = {
++     NexusVerification
++         .builder()
++         .apiKey("nx_live_bank_key")
++         .build()
++         .start(context as ComponentActivity) { result ->
++             if (result.decision == NexusResult.Decision.ACCEPT) {
++                 viewModel.activateAccount(result.attestation)
++             }
++         }
++ }) {
++     Text("Mulai Verifikasi Wajah (e-KYC)")
++ }
+```
+
+> [!NOTE]
+> Properti `result.attestation` adalah token JWS (JSON Web Signature) terenkripsi yang berisi *Cryptographic Evidence* untuk diverifikasi secara aman oleh *backend* bank, mencegah *Man-in-the-Middle (MitM) Attack*.
+
+---
+
+## 3. Metrik Adopsi
+
+Bagi seorang Engineering Manager atau CTO, biaya adopsi (integration cost) adalah metrik krusial. Ini adalah statistik integrasi di NexusPay:
+
+<div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
+  <div className="p-4 bg-[#0F172A] border border-[#1E293B] rounded-xl flex flex-col items-center">
+    <span className="text-3xl font-bold text-white">2</span>
+    <span className="text-sm text-[#94A3B8] mt-1 text-center">Files Modified</span>
+  </div>
+  <div className="p-4 bg-[#0F172A] border border-[#1E293B] rounded-xl flex flex-col items-center">
+    <span className="text-3xl font-bold text-white">7</span>
+    <span className="text-sm text-[#94A3B8] mt-1 text-center">Lines Added</span>
+  </div>
+  <div className="p-4 bg-[#0F172A] border border-[#1E293B] rounded-xl flex flex-col items-center">
+    <span className="text-3xl font-bold text-white">&lt; 5m</span>
+    <span className="text-sm text-[#94A3B8] mt-1 text-center">Integration Time</span>
+  </div>
+  <div className="p-4 bg-[#0F172A] border border-[#1E293B] rounded-xl flex flex-col items-center">
+    <span className="text-3xl font-bold text-white">0</span>
+    <span className="text-sm text-[#94A3B8] mt-1 text-center">Arch. Changes</span>
+  </div>
+</div>
+
+---
+
+## Hasil Akhir
+
+Integrasi NexusPay membuktikan bahwa klaim **"Under 5 Minutes Integration"** bukan sekadar strategi *marketing*. Nexus SDK benar-benar menyembunyikan kompleksitas *Computer Vision*, *Machine Learning*, dan Kriptografi di balik sebuah antarmuka (API) yang elegan dan ringkas. 
+
+Untuk melihat kode lengkap NexusPay, Anda dapat merujuk ke folder `nexuspay/` di repositori utama.

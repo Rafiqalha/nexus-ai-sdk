@@ -1,0 +1,96 @@
+---
+title: "Android Integration"
+description: "How to integrate the Nexus SDK into your Android application."
+---
+
+<DocMeta appliesTo="Android SDK" difficulty="Intermediate" readTime="6 min" updated="v0.9.0" />
+
+<Badge type="stable">Stable</Badge>
+
+Nexus operates completely on-device without external network dependencies. 
+
+## Quick Example
+
+```kotlin
+// In your app/build.gradle.kts
+dependencies {
+    implementation(files("libs/nexus-sdk-0.9.0.aar"))
+}
+```
+
+```kotlin
+// In your Activity or Fragment
+val config = NexusConfig.Builder().setNonce("backend-nonce").build()
+NexusVerification.start(this, config) { result ->
+    Log.d("Nexus", "Decision: ${result.decision}")
+}
+```
+
+## Overview
+
+Integration requires three steps:
+1. Adding the AAR dependency.
+2. Initializing the SDK.
+3. Launching the Verification UI.
+
+## Why does Nexus use an AAR instead of Maven?
+
+Because the core C++ runtime relies on heavily optimized, statically linked ML binaries. Distributing via a private AAR ensures you have absolute control over the supply chain and prevents dependency conflicts in enterprise environments.
+
+## How does integration execute?
+
+<ExecutionFlow>
+{`
+Host App                 Gradle                 Nexus SDK
+   │                        │                       │
+   ├── add AAR dependency ─>│                       │
+   │                        ├── links .so libs ────>│
+   │                        │                       │
+   ├── Nexus.start() ──────────────────────────────>│
+   │                                                ├── Verifies ABI
+   │                                                ├── Boots C++ Runtime
+   │<───────────────────── Result ──────────────────┤
+`}
+</ExecutionFlow>
+
+## Configuration
+
+You must target modern Android SDK versions to support the required hardware acceleration APIs (NNAPI).
+
+```kotlin
+android {
+    defaultConfig {
+        minSdk = 26        // Android 8.0 Oreo
+        targetSdk = 34     // Android 14
+    }
+}
+```
+
+<Callout type="design">
+Why minimum SDK 26?
+Because Android 8.0 introduced the neural networks API (NNAPI) and mature Camera2/CameraX support. Supporting older devices forces fallback to CPU inference, which breaks the strict latency budget.
+</Callout>
+
+## What happens next?
+
+After adding the dependency, you should refer to the `First Verification` guide to launch the UI and process the `NexusResult`.
+
+## Common Mistakes
+
+- ❌ **Forgetting Camera Permissions**
+  The SDK handles the permission request prompt, but you must still declare `<uses-permission android:name="android.permission.CAMERA" />` in your `AndroidManifest.xml`.
+- ❌ **ProGuard/R8 Obfuscation**
+  If you use ProGuard, you must add the Nexus keep rules. Otherwise, R8 will strip the JNI bridge classes.
+  ```text
+  -keep class id.nexusai.sdk.** { *; }
+  ```
+
+<Callout type="engineering">
+The Nexus UI is completely self-contained in a standalone `Activity`. 
+Reason: This strictly isolates the camera memory and prevents Fragment lifecycle leaks from contaminating your host application.
+</Callout>
+
+## Next steps
+
+<Progression prev="First Verification" prevHref="/docs/getting-started/first-verification" next="NexusVerification API" nextHref="/docs/api/nexus-verification" />
+
