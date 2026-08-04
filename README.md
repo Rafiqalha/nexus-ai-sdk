@@ -6,6 +6,9 @@
 ![C++](https://img.shields.io/badge/C%2B%2B-20-purple.svg)
 ![License](https://img.shields.io/badge/license-Apache%202.0-lightgrey.svg)
 
+## 🌐 Live Demo & Documentation
+[nexus-ai-sdk.vercel.app](https://nexus-ai-sdk.vercel.app/)
+
 ## Why Nexus
 Next-generation biometric AI engine designed for enterprise integration.
 * **7-line integration** (drop-in replacement)
