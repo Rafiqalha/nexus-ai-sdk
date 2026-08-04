@@ -73,7 +73,9 @@ export default function Home() {
                     <div className="w-3 h-3 rounded-full bg-white/10"></div>
                   </div>
                   <span className="ml-4 text-sm font-mono text-white/40">VerificationActivity.kt</span>
-                  <CopyButton text={integrationCode} />
+                  <div className="ml-auto">
+                    <CopyButton text={integrationCode} />
+                  </div>
                 </div>
                 {/* Live Typing Code */}
                 <TypewriterCode />
