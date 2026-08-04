@@ -37,17 +37,18 @@ export default function Home() {
           
           {/* Layer 3: Headline & CTA */}
           <div className="flex-1 space-y-12 z-20">
-            {/* Backed By Badge */}
-            <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] backdrop-blur-md -mb-6">
-              <span className="text-[11px] font-mono text-white/50 uppercase tracking-widest">Backed By</span>
-              <div className="relative w-8 h-8 flex items-center justify-center bg-white/10 rounded-full p-1 border border-white/10">
+            {/* Backed By Badge (Y Combinator Style) */}
+            <div className="flex items-center gap-3 -mb-4">
+              <span className="text-[11px] font-bold text-white/40 uppercase tracking-[0.2em]">Backed By</span>
+              <div className="flex items-center gap-2">
                 <Image 
                   src="/assets/Logo-UIN-Maulana-Malik-Ibrahim-Malang-removebg-preview.png" 
                   alt="UIN Malang Logo" 
-                  width={24} 
-                  height={24} 
-                  className="object-contain"
+                  width={22} 
+                  height={22} 
+                  className="object-contain opacity-90"
                 />
+                <span className="text-[11px] font-bold text-white/70 uppercase tracking-[0.2em]">UIN Malang</span>
               </div>
             </div>
 
