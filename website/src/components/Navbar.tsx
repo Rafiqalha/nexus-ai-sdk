@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { 
   ChevronDown, Box, Shield, Cpu, ScanFace, FileText, Mic, Smartphone, Laptop, Wrench, ArrowRight,
-  Activity, BookOpen, Download, GitBranch, ShieldCheck, Building, HelpCircle, FileTerminal, Network,
-  Lock, Key, FileCode2, MessagesSquare, Code2, PlaySquare, Mail
+  Activity, BookOpen, Download, Code2, ShieldCheck, Building, HelpCircle, FileTerminal, Network,
+  Lock, Key, FileCode2, MessagesSquare, PlaySquare, Mail, GitBranch
 } from 'lucide-react';
 
 export default function Navbar() {
