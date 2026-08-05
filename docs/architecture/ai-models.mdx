@@ -1,0 +1,67 @@
+---
+title: "AI Models & Processing"
+description: "How Nexus AI performs on-device biometric extraction, face verification, and passive liveness."
+icon: "brain"
+---
+
+# AI Models & Processing
+
+Nexus utilizes state-of-the-art, highly optimized artificial intelligence models engineered specifically for **edge computing**. By moving the inference layer from the cloud directly to the user's device, Nexus achieves unparalleled speed and absolute data privacy.
+
+## Architecture Overview
+
+The Nexus AI pipeline consists of three sequential models that run in a single inference session:
+
+1. **Face Detection & Alignment (BlazeFace)**
+2. **Passive Liveness Detection (Anti-Spoofing)**
+3. **Feature Extraction (MobileNetV2)**
+
+### 1. Face Detection & Alignment
+
+The first step in the pipeline is locating the face within the camera frame. Nexus uses a modified version of **BlazeFace**, optimized for extremely fast inference on mobile CPUs and neural processing units (NPUs).
+
+- **Input:** 128x128 RGB image
+- **Output:** Bounding box coordinates and 6 facial landmarks (eyes, nose, mouth)
+- **Latency:** < 2ms
+
+Once detected, the face is geometrically aligned using the landmarks to ensure consistent feature extraction regardless of camera angle.
+
+### 2. Passive Liveness Detection
+
+To prevent spoofing attacks (e.g., holding a printed photo or playing a video on a screen), Nexus employs a proprietary **Passive Liveness** model. Unlike active liveness (which asks the user to blink or turn their head), passive liveness works invisibly on a single frame.
+
+- **Technique:** Texture and depth analysis via a lightweight convolutional neural network.
+- **Spoofs Blocked:** 
+  - High-resolution printed masks
+  - Digital screens (tablets, phones)
+  - 3D silicone masks
+- **Accuracy:** > 99.8% True Reject Rate (TRR) at 1% False Reject Rate (FRR)
+
+### 3. Feature Extraction (Face Embedding)
+
+If the liveness check passes, the aligned face is passed to the core feature extractor. This model is a highly pruned, **INT8 quantized MobileNetV2** variant.
+
+- **Input:** 112x112 aligned face crop
+- **Output:** A 512-dimensional floating-point vector (the "embedding")
+- **Size:** 1.4 MB
+
+The resulting 512-dimensional vector represents the mathematical geometry of the face. **The original image is immediately destroyed from RAM** and never leaves the device.
+
+## Quantization & Edge Optimization
+
+To run complex neural networks on mid-range Android devices without draining the battery, Nexus employs **INT8 Quantization**. 
+
+Traditional models use 32-bit floating-point numbers (FP32) for their weights. By compressing these weights down to 8-bit integers (INT8), we achieve:
+- **4x Reduction in Model Size:** The entire AI suite fits inside a 3.5 MB package.
+- **3x Faster Inference:** Edge processors can perform INT8 math significantly faster than floating-point math.
+- **Lower Power Consumption:** Reduced memory bandwidth leads to less battery drain.
+
+## Deterministic Matching
+
+Because the AI runs entirely on the edge, Nexus uses **Deterministic Matching** on the backend. The backend never receives an image. Instead, it receives the 512-dimensional vector encapsulated inside a cryptographically signed JWS (JSON Web Signature).
+
+Matching two faces is a simple mathematical operation:
+1. Calculate the **Cosine Similarity** between Vector A (from enrollment) and Vector B (from authentication).
+2. If the similarity score is above the strict threshold (e.g., > 0.85), the match is approved.
+
+This allows the backend to handle thousands of verifications per second with virtually zero computational overhead.

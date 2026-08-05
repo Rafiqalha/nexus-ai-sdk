@@ -330,7 +330,7 @@ export default function Navbar() {
                           </Link>
                         </li>
                         <li>
-                          <Link href="/engineering/security" className="flex items-start gap-3 group/link">
+                          <Link href="/docs/security/compliance" className="flex items-start gap-3 group/link">
                             <div className="p-1.5 rounded-md bg-white/5 border border-white/5 group-hover/link:border-white/20 transition-colors"><FileText className="w-4 h-4 text-white/70 group-hover/link:text-white" /></div>
                             <div>
                               <div className="text-white font-medium group-hover/link:text-primary transition-colors">Compliance & Regs</div>

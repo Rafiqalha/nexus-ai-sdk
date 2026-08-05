@@ -54,7 +54,8 @@
     {
       "group": "Architecture",
       "pages": [
-        "architecture/overview"
+        "architecture/overview",
+        "architecture/ai-models"
       ]
     },
     {
@@ -66,7 +67,9 @@
     {
       "group": "Security",
       "pages": [
-        "security/evidence"
+        "security/evidence",
+        "security/threat-model",
+        "security/compliance"
       ]
     },
     {
