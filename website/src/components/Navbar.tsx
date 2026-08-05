@@ -270,7 +270,7 @@ export default function Navbar() {
               
               <div className="absolute top-16 left-0 w-full bg-[#070B12] border-b border-border shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
                 <div className="max-w-7xl mx-auto p-8 flex gap-8">
-                  <div className="flex-1 grid grid-cols-3 gap-8">
+                  <div className="flex-1 grid grid-cols-4 gap-8">
                     <div>
                       <h3 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-6">Industries</h3>
                       <ul className="space-y-6">
@@ -312,6 +312,29 @@ export default function Navbar() {
                             <div>
                               <div className="text-white font-medium group-hover/link:text-primary transition-colors">Step-up Authentication</div>
                               <div className="text-xs text-white/40 mt-1">High-risk transaction approval</div>
+                            </div>
+                          </Link>
+                        </li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-semibold text-white/40 uppercase tracking-wider mb-6">Docs & Regulations</h3>
+                      <ul className="space-y-6">
+                        <li>
+                          <Link href="/docs/android/api_reference" className="flex items-start gap-3 group/link">
+                            <div className="p-1.5 rounded-md bg-white/5 border border-white/5 group-hover/link:border-white/20 transition-colors"><BookOpen className="w-4 h-4 text-white/70 group-hover/link:text-white" /></div>
+                            <div>
+                              <div className="text-white font-medium group-hover/link:text-primary transition-colors">Enterprise Docs</div>
+                              <div className="text-xs text-white/40 mt-1">Architecture and API Guides</div>
+                            </div>
+                          </Link>
+                        </li>
+                        <li>
+                          <Link href="/engineering/security" className="flex items-start gap-3 group/link">
+                            <div className="p-1.5 rounded-md bg-white/5 border border-white/5 group-hover/link:border-white/20 transition-colors"><FileText className="w-4 h-4 text-white/70 group-hover/link:text-white" /></div>
+                            <div>
+                              <div className="text-white font-medium group-hover/link:text-primary transition-colors">Compliance & Regs</div>
+                              <div className="text-xs text-white/40 mt-1">GDPR, SOC2, and ISO standards</div>
                             </div>
                           </Link>
                         </li>
