@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 
 interface VerificationEvent {
   id: string;
@@ -17,6 +18,16 @@ export default function DashboardPage() {
   const [events, setEvents] = useState<VerificationEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [visibleCredentials, setVisibleCredentials] = useState<Set<string>>(new Set());
+
+  const toggleVisibility = (id: string) => {
+    setVisibleCredentials(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const fetchEvents = async () => {
     try {
@@ -81,7 +92,22 @@ export default function DashboardPage() {
                       <td className="px-6 py-4 whitespace-nowrap text-slate-400">
                         {new Date(event.created_at).toLocaleTimeString()}
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-blue-400">{event.credential_id}</td>
+                      <td className="px-6 py-4 font-mono text-xs text-blue-400">
+                        <div className="flex items-center space-x-2">
+                          <span>
+                            {visibleCredentials.has(event.id) 
+                              ? event.credential_id 
+                              : `${event.credential_id.substring(0, 8)}....${event.credential_id.substring(event.credential_id.length - 4)}`}
+                          </span>
+                          <button 
+                            onClick={() => toggleVisibility(event.id)}
+                            className="text-slate-500 hover:text-slate-300 transition-colors focus:outline-none"
+                            title="Toggle Visibility"
+                          >
+                            {visibleCredentials.has(event.id) ? <EyeOff size={14} /> : <Eye size={14} />}
+                          </button>
+                        </div>
+                      </td>
                       <td className="px-6 py-4 font-mono text-xs text-slate-500">
                         {event.session_id || "N/A"}
                       </td>
