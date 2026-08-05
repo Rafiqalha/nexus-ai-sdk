@@ -312,6 +312,31 @@ export default function Home() {
 
       <div className="w-full border-t border-border"></div>
 
+      {/* DEMO VIDEO SECTION */}
+      <section className="w-full max-w-[1200px] mx-auto px-6 py-24 flex flex-col items-center relative z-10">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-semibold text-white mb-4 tracking-tight">
+            See Nexus in Action
+          </h2>
+          <p className="text-lg text-[#A1A1AA] leading-relaxed max-w-xl mx-auto">
+            Experience the instantaneous speed of on-device biometric verification. Zero network latency, absolute privacy.
+          </p>
+        </div>
+        <div className="w-full relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0B0E14] ring-1 ring-white/5">
+          <video 
+            src="/assets/demo-video.mp4" 
+            controls 
+            autoPlay 
+            muted 
+            loop 
+            playsInline 
+            className="w-full h-auto aspect-video object-contain bg-black"
+          />
+        </div>
+      </section>
+
+      <div className="w-full border-t border-border"></div>
+
       {/* FOOTER */}
       <footer className="w-full border-t border-border">
         <div className="max-w-[1400px] mx-auto px-6 pt-16 pb-8">
