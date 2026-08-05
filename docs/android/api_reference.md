@@ -14,7 +14,7 @@ The unified data object returned upon verification completion.
 - `decision` (Enum: `ACCEPT`, `RETRY`, `REJECT`, `ERROR`)
 - `attestation` (String: Encrypted JWT / JWS evidence token)
 - `riskScore` (Float: 0.0 to 1.0)
-- `gates` (List<GateResult>: Detailed pipeline breakdown)
+- `gates` (`List<GateResult>`: Detailed pipeline breakdown)
 
 ### `Decision`
 - `ACCEPT`: Fully verified and trusted.
