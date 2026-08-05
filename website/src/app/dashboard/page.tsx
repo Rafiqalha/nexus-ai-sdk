@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
+import { BackgroundBeams } from "@/components/ui/BackgroundBeams";
 
 interface VerificationEvent {
   id: string;
@@ -51,31 +52,32 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 p-8">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-blue-500 mb-8">
+    <div className="min-h-screen bg-black text-slate-100 p-8 relative flex flex-col">
+      <BackgroundBeams className="z-0" />
+      <div className="max-w-6xl w-full mx-auto relative z-10 pt-12">
+        <h1 className="text-3xl font-semibold tracking-tight text-white mb-8 drop-shadow-md">
           Verification Dashboard
         </h1>
 
-        <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-2xl">
-          <div className="p-4 bg-slate-800/50 border-b border-slate-700 flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-slate-200">Real-time Events</h2>
+        <div className="bg-white/[0.02] rounded-2xl border border-white/10 backdrop-blur-xl overflow-hidden shadow-2xl">
+          <div className="p-4 bg-white/[0.02] border-b border-white/10 flex justify-between items-center">
+            <h2 className="text-lg font-medium text-white/90">Real-time Events</h2>
             <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></div>
-              <span className="text-sm text-slate-400">Live</span>
+              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]"></div>
+              <span className="text-[11px] font-mono text-white/50 uppercase tracking-widest">Live</span>
             </div>
           </div>
 
           {loading && events.length === 0 ? (
-            <div className="p-12 text-center text-slate-500">Loading observability data...</div>
+            <div className="p-12 text-center text-white/40">Loading observability data...</div>
           ) : error ? (
             <div className="p-12 text-center text-red-400 bg-red-950/20">{error}</div>
           ) : events.length === 0 ? (
-            <div className="p-12 text-center text-slate-500">No events found. Waiting for activity...</div>
+            <div className="p-12 text-center text-white/40">No events found. Waiting for activity...</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-900/50 text-xs uppercase text-slate-400">
+                <thead className="bg-white/[0.01] text-[11px] uppercase tracking-wider text-white/40">
                   <tr>
                     <th className="px-6 py-4 font-medium">Time</th>
                     <th className="px-6 py-4 font-medium">Credential ID</th>
@@ -86,13 +88,13 @@ export default function DashboardPage() {
                     <th className="px-6 py-4 font-medium">Runtime</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-700/50">
+                <tbody className="divide-y divide-white/5">
                   {events.map((event) => (
-                    <tr key={event.id} className="hover:bg-slate-700/20 transition-colors">
-                      <td className="px-6 py-4 whitespace-nowrap text-slate-400">
+                    <tr key={event.id} className="hover:bg-white/[0.02] transition-colors">
+                      <td className="px-6 py-4 whitespace-nowrap text-white/50 font-mono text-xs">
                         {new Date(event.created_at).toLocaleTimeString()}
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-blue-400">
+                      <td className="px-6 py-4 font-mono text-xs text-white/80">
                         <div className="flex items-center space-x-2">
                           <span>
                             {visibleCredentials.has(event.id) 
@@ -108,12 +110,12 @@ export default function DashboardPage() {
                           </button>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-slate-500">
+                      <td className="px-6 py-4 font-mono text-xs text-white/40">
                         {event.session_id || "N/A"}
                       </td>
                       <td className="px-6 py-4">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-xs font-medium ${
+                          className={`px-2.5 py-1 rounded-full text-[10px] uppercase tracking-widest font-semibold ${
                             event.decision === "ACCEPT"
                               ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                               : "bg-red-500/10 text-red-400 border border-red-500/20"
@@ -123,8 +125,8 @@ export default function DashboardPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-16 h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-16 h-1 bg-white/10 rounded-full overflow-hidden">
                             <div
                               className={`h-full rounded-full ${
                                 event.risk_score < 0.1 ? "bg-emerald-400" : "bg-amber-400"
@@ -132,13 +134,13 @@ export default function DashboardPage() {
                               style={{ width: `${Math.min(event.risk_score * 1000, 100)}%` }}
                             ></div>
                           </div>
-                          <span className="font-mono text-xs">{event.risk_score.toFixed(4)}</span>
+                          <span className="font-mono text-xs text-white/60">{event.risk_score.toFixed(4)}</span>
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-cyan-400">
-                        {event.latency_ms.toFixed(2)} ms
+                      <td className="px-6 py-4 font-mono text-xs text-white/70">
+                        {event.latency_ms.toFixed(2)} <span className="text-white/40">ms</span>
                       </td>
-                      <td className="px-6 py-4 text-xs text-slate-500">{event.runtime_version}</td>
+                      <td className="px-6 py-4 font-mono text-[11px] text-white/40">{event.runtime_version}</td>
                     </tr>
                   ))}
                 </tbody>
